@@ -11,6 +11,8 @@ import { ptBR } from 'date-fns/locale';
 import { ALL_CATEGORIES } from '@/lib/constants';
 import { PeriodKey, PERIOD_OPTIONS, getPeriodRange } from '@/lib/periodUtils';
 
+const CHIP_PERIODS: PeriodKey[] = ['all', 'month', 'week', '3months', 'quarter', 'custom'];
+
 export interface FilterState {
   period: PeriodKey;
   type: 'all' | 'income' | 'expense';
@@ -74,22 +76,25 @@ export function DashboardFilters({ filters, onFiltersChange }: DashboardFiltersP
             <span className="text-sm font-medium">Filtros:</span>
           </div>
 
-          {/* Period Filter */}
-          <Select 
-            value={filters.period} 
-            onValueChange={(v) => handlePeriodChange(v as FilterState['period'])}
-          >
-            <SelectTrigger className="w-[190px] h-9">
-              <SelectValue placeholder="Período" />
-            </SelectTrigger>
-            <SelectContent>
-              {PERIOD_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {/* Period chips */}
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Período">
+            {CHIP_PERIODS.map((value) => {
+              const active = filters.period === value;
+              return (
+                <Button
+                  key={value}
+                  type="button"
+                  size="sm"
+                  variant={active ? 'default' : 'outline'}
+                  aria-pressed={active}
+                  className="h-8 rounded-full px-3 text-xs"
+                  onClick={() => handlePeriodChange(value)}
+                >
+                  {PERIOD_OPTIONS.find((p) => p.value === value)?.label}
+                </Button>
+              );
+            })}
+          </div>
 
           {/* Custom Date Picker */}
           {filters.period === 'custom' && (

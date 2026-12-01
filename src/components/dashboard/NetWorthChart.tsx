@@ -29,16 +29,16 @@ export function NetWorthChart({ data }: Props) {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="month" tick={{ fontSize: 12 }} tickLine={false} axisLine={{ stroke: 'hsl(var(--border))' }} />
-            <YAxis tick={{ fontSize: 12 }} tickLine={false} axisLine={{ stroke: 'hsl(var(--border))' }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+            <XAxis dataKey="month" tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={{ stroke: 'hsl(var(--border))' }} />
+            <YAxis tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={{ stroke: 'hsl(var(--border))' }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
             <Tooltip
               formatter={(value: number) => formatCurrency(value)}
               contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8 }}
             />
             <Legend formatter={(v) => <span className="text-xs">{v === 'available' ? 'Disponível' : v === 'invested' ? 'Investido' : 'Patrimônio Total'}</span>} />
-            <Line type="monotone" dataKey="available" stroke="hsl(165, 45%, 40%)" strokeWidth={2} dot={false} />
-            <Line type="monotone" dataKey="invested" stroke="hsl(215, 50%, 35%)" strokeWidth={2} dot={false} />
-            <Line type="monotone" dataKey="total" stroke="hsl(38, 92%, 50%)" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="available" stroke="hsl(var(--success))" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="invested" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="total" stroke="hsl(var(--warning))" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </CardContent>

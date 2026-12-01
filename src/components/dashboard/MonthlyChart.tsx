@@ -31,12 +31,12 @@ export function MonthlyChart({ data }: MonthlyChartProps) {
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
             <XAxis 
               dataKey="month" 
-              tick={{ fontSize: 12 }} 
+              tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} 
               tickLine={false}
               axisLine={{ stroke: 'hsl(var(--border))' }}
             />
             <YAxis 
-              tick={{ fontSize: 12 }} 
+              tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} 
               tickLine={false}
               axisLine={{ stroke: 'hsl(var(--border))' }}
               tickFormatter={(value) => `${(value / 1000).toFixed(0)}k`}
@@ -52,8 +52,8 @@ export function MonthlyChart({ data }: MonthlyChartProps) {
             <Legend 
               formatter={(value) => <span className="text-xs">{value === 'income' ? 'Receitas' : 'Despesas'}</span>}
             />
-            <Bar dataKey="income" name="income" fill="hsl(145, 55%, 40%)" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="expenses" name="expenses" fill="hsl(0, 65%, 50%)" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="income" name="income" fill="hsl(var(--success))" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="expenses" name="expenses" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </CardContent>

@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import { format } from 'date-fns';
-import { MetricCard } from './MetricCard';
+import { formatCurrency } from '@/lib/constants';
+import { getPeriodLabel } from '@/lib/periodUtils';
+import { ptBR } from 'date-fns/locale';
 import { CategoryChart } from './CategoryChart';
 import { MonthlyChart } from './MonthlyChart';
 import { PatrimonyDistributionChart } from './PatrimonyDistributionChart';
@@ -137,6 +139,14 @@ export function Dashboard({
     );
   }
 
+  const availablePct = metrics.netWorth > 0
+    ? Math.min(100, Math.max(0, (Math.max(0, metrics.availableBalance) / metrics.netWorth) * 100))
+    : 0;
+  const monthLabel = format(new Date(), "MMMM 'de' yyyy", { locale: ptBR });
+  const filterLabel = filters.period === 'custom' && filters.startDate && filters.endDate
+    ? `${format(filters.startDate, 'dd/MM/yyyy')} – ${format(filters.endDate, 'dd/MM/yyyy')}`
+    : getPeriodLabel(filters.period);
+
   const handleSaveTransaction = async (id: string, updates: Partial<Transaction>) => {
     if (!onUpdateTransaction) return false;
     const ok = await onUpdateTransaction(id, updates);
@@ -150,67 +160,53 @@ export function Dashboard({
 
       <InsightsPanel transactions={allTransactions} metrics={metrics} investments={investments} />
 
-      {/* Patrimônio */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <MetricCard
-          title="Saldo Disponível"
-          value={metrics.availableBalance}
-          icon={Wallet}
-          variant="default"
-          subtitle="Dinheiro imediatamente utilizável"
-          trend={trends.balanceTrend != null ? { value: trends.balanceTrend } : null}
-        />
-        <MetricCard
-          title="Investimentos"
-          value={metrics.investedBalance}
-          icon={Briefcase}
-          variant="investment"
-          subtitle={`${investments.length} ativo${investments.length === 1 ? '' : 's'} cadastrado${investments.length === 1 ? '' : 's'}`}
-        />
-        <MetricCard
-          title="Patrimônio Total"
-          value={metrics.netWorth}
-          icon={Coins}
-          variant="networth"
-          subtitle="Saldo + Investimentos"
-        />
-      </div>
+      {/* Patrimônio (hero) */}
+      <section className="rounded-2xl border bg-card p-5 shadow-sm" aria-label="Patrimônio">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
+              <Coins className="h-3.5 w-3.5" /> Patrimônio total · hoje
+            </p>
+            <p className="mt-1 text-3xl md:text-4xl font-bold tabular-nums">{formatCurrency(metrics.netWorth)}</p>
+          </div>
+          {trends.balanceTrend != null && (
+            <span className={`text-xs font-medium rounded-full px-2 py-1 ${trends.balanceTrend >= 0 ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'}`}>
+              Saldo do mês {trends.balanceTrend >= 0 ? '+' : ''}{trends.balanceTrend.toFixed(1)}% vs mês anterior
+            </span>
+          )}
+        </div>
+        <div className="mt-4 h-2 rounded-full bg-muted overflow-hidden flex" aria-hidden>
+          <div className="h-full bg-success" style={{ width: `${availablePct}%` }} />
+          <div className="h-full bg-primary" style={{ width: `${100 - availablePct}%` }} />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-4">
+          <div>
+            <p className="text-xs text-muted-foreground flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-success" /><Wallet className="h-3.5 w-3.5" /> Saldo disponível</p>
+            <p className="text-lg font-semibold tabular-nums">{formatCurrency(metrics.availableBalance)}</p>
+            <p className="text-xs text-muted-foreground">{availablePct.toFixed(0)}% do patrimônio</p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary" /><Briefcase className="h-3.5 w-3.5" /> Investimentos</p>
+            <p className="text-lg font-semibold tabular-nums">{formatCurrency(metrics.investedBalance)}</p>
+            <p className="text-xs text-muted-foreground">{(100 - availablePct).toFixed(0)}% · {investments.length} ativo{investments.length === 1 ? '' : 's'}</p>
+          </div>
+        </div>
+      </section>
 
-      {/* Operacional do mês */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <MetricCard
-          title="Receitas do mês"
-          value={trends.currMonthIncome}
-          icon={TrendingUp}
-          variant="income"
-          trend={trends.incomeTrend != null ? { value: trends.incomeTrend } : null}
-        />
-        <MetricCard
-          title="Despesas do mês"
-          value={trends.currMonthExpense}
-          icon={TrendingDown}
-          variant="expense"
-          trend={trends.expenseTrend != null ? { value: -trends.expenseTrend } : null}
-        />
-        <MetricCard
-          title="Economia do mês"
-          value={trends.monthSavings}
-          icon={PiggyBank}
-          variant={trends.monthSavings >= 0 ? 'income' : 'expense'}
-        />
-        <MetricCard
-          title="Taxa de poupança"
-          value={trends.savingsRate}
-          icon={Percent}
-          variant={trends.savingsRate >= 20 ? 'income' : trends.savingsRate >= 0 ? 'default' : 'expense'}
-          format="percent"
-          subtitle={trends.savingsRate >= 20 ? 'Saudável (≥20%)' : 'Meta: 20%'}
-        />
-      </div>
+      {/* Faixa do mês corrente (independente do filtro) */}
+      <section className="rounded-xl border bg-card px-4 py-3 shadow-sm" aria-label={`Resumo de ${monthLabel}`}>
+        <p className="text-xs text-muted-foreground mb-2">Mês atual · {monthLabel} <span className="opacity-70">(não muda com o filtro)</span></p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <StripItem icon={TrendingUp} label="Receitas" value={formatCurrency(trends.currMonthIncome)} tone="text-success" trend={trends.incomeTrend} />
+          <StripItem icon={TrendingDown} label="Despesas" value={formatCurrency(trends.currMonthExpense)} tone="text-destructive" trend={trends.expenseTrend} invert />
+          <StripItem icon={PiggyBank} label="Economia" value={formatCurrency(trends.monthSavings)} tone={trends.monthSavings >= 0 ? 'text-success' : 'text-destructive'} />
+          <StripItem icon={Percent} label="Taxa de poupança" value={`${trends.savingsRate.toFixed(1)}%`} tone={trends.savingsRate >= 20 ? 'text-success' : trends.savingsRate >= 0 ? 'text-foreground' : 'text-destructive'} hint="Meta: 20%" />
+        </div>
+      </section>
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <CategoryChart data={metrics.byCategory} />
+        <CategoryChart data={metrics.byCategory} periodLabel={`Período: ${filterLabel}`} />
         <MonthlyChart data={metrics.monthlyData} />
         <PatrimonyDistributionChart available={metrics.availableBalance} invested={metrics.investedBalance} />
         <NetWorthChart data={metrics.monthlyNetWorth} />
@@ -250,6 +246,22 @@ export function Dashboard({
         onOpenChange={(open) => !open && setEditingTransaction(null)}
         onSave={handleSaveTransaction}
       />
+    </div>
+  );
+}
+
+function StripItem({ icon: Icon, label, value, tone, trend, invert, hint }: {
+  icon: typeof Wallet; label: string; value: string; tone: string;
+  trend?: number | null; invert?: boolean; hint?: string;
+}) {
+  const good = trend != null && (invert ? trend <= 0 : trend >= 0);
+  return (
+    <div className="min-w-0">
+      <p className="text-xs text-muted-foreground flex items-center gap-1"><Icon className="h-3.5 w-3.5" /> {label}</p>
+      <p className={`text-base font-semibold tabular-nums truncate ${tone}`}>{value}</p>
+      {trend != null ? (
+        <p className={`text-[11px] ${good ? 'text-success' : 'text-destructive'}`}>{trend >= 0 ? '+' : ''}{trend.toFixed(1)}% vs mês anterior</p>
+      ) : hint ? <p className="text-[11px] text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

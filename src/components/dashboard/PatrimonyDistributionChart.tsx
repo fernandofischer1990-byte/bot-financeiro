@@ -9,8 +9,8 @@ interface Props {
 
 export function PatrimonyDistributionChart({ available, invested }: Props) {
   const data = [
-    { name: 'Disponível', value: Math.max(0, available), color: 'hsl(165, 45%, 40%)' },
-    { name: 'Investido', value: Math.max(0, invested), color: 'hsl(215, 50%, 35%)' },
+    { name: 'Disponível', value: Math.max(0, available), color: 'hsl(var(--success))' },
+    { name: 'Investido', value: Math.max(0, invested), color: 'hsl(var(--primary))' },
   ].filter(d => d.value > 0);
 
   return (

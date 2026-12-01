@@ -1,8 +1,9 @@
 import { Card, CardContent } from '@/components/ui/card';
-import { Sparkles, TrendingUp, TrendingDown, PiggyBank, Target } from 'lucide-react';
+import { Sparkles, TrendingUp, TrendingDown, PiggyBank, Target, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { Transaction, TransactionMetrics } from '@/contexts/TransactionsContext';
 import { Investment } from '@/types/investment';
-import { formatCurrency } from '@/lib/constants';
+import { formatCurrency, getCategoryLabel } from '@/lib/constants';
+import { computeReserveMonths, findCategoriesAboveNormal } from '@/lib/dashboardInsights';
 import { useMemo } from 'react';
 
 interface InsightsPanelProps {
@@ -78,7 +79,29 @@ export function InsightsPanel({ transactions, metrics, investments }: InsightsPa
         description: `Você tem ${formatCurrency(metrics.investedBalance)} alocados em ${investments.length} ativo${investments.length === 1 ? '' : 's'}.`,
       });
     }
-    return out.slice(0, 3);
+    const reserve = computeReserveMonths(transactions, metrics.availableBalance, new Date());
+    if (reserve != null) {
+      out.push({
+        icon: ShieldCheck,
+        tone: reserve >= 6 ? 'positive' : reserve >= 3 ? 'neutral' : 'warning',
+        title: `Reserva cobre ${reserve.toFixed(1)} ${reserve >= 0.95 && reserve < 1.05 ? 'mês' : 'meses'}`,
+        description: reserve >= 6
+          ? 'Seu saldo disponível cobre mais de 6 meses dos seus gastos médios. Ótimo colchão.'
+          : 'Considerando seus gastos médios dos últimos 3 meses. O ideal é ter de 6 a 12 meses.',
+      });
+    }
+    const above = findCategoriesAboveNormal(transactions, new Date());
+    if (above.length > 0) {
+      out.push({
+        icon: AlertTriangle,
+        tone: 'warning',
+        title: 'Categorias acima do normal',
+        description: above.slice(0, 2)
+          .map((c) => `${getCategoryLabel(c.category)} +${c.increasePct.toFixed(0)}% (${formatCurrency(c.current)})`)
+          .join(' · ') + ' em relação à sua média.',
+      });
+    }
+    return out.slice(0, 6);
   }, [transactions, metrics, investments]);
 
   if (insights.length === 0) return null;
@@ -92,7 +115,7 @@ export function InsightsPanel({ transactions, metrics, investments }: InsightsPa
           </div>
           <h3 className="font-semibold">Insights financeiros</h3>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {insights.map((ins, i) => {
             const Icon = ins.icon;
             const toneClass =
