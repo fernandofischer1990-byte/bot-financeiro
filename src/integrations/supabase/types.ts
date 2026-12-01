@@ -27,6 +27,7 @@ export type Database = {
           source: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           after?: Json | null
@@ -61,6 +62,7 @@ export type Database = {
           properties: Json | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_name: string
@@ -87,6 +89,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: string
@@ -117,6 +120,7 @@ export type Database = {
           usage_count: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -146,6 +150,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -176,6 +181,7 @@ export type Database = {
           total_records: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duplicate_records?: number
@@ -213,7 +219,7 @@ export type Database = {
           institution: string | null
           investment_name: string
           investment_type: string
-          metadata: Json
+          metadata: NonNullable<Json>
           source_file_name: string | null
           start_date: string | null
           term_days: number | null
@@ -222,6 +228,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           average_price?: number | null
           created_at?: string
@@ -234,7 +241,7 @@ export type Database = {
           institution?: string | null
           investment_name: string
           investment_type?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           source_file_name?: string | null
           start_date?: string | null
           term_days?: number | null
@@ -255,7 +262,7 @@ export type Database = {
           institution?: string | null
           investment_name?: string
           investment_type?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           source_file_name?: string | null
           start_date?: string | null
           term_days?: number | null
@@ -270,21 +277,22 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          mapping: Json
+          mapping: NonNullable<Json>
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          mapping: Json
+          mapping: NonNullable<Json>
           name: string
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
-          mapping?: Json
+          mapping?: NonNullable<Json>
           name?: string
           user_id?: string
         }
@@ -298,6 +306,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -320,6 +329,7 @@ export type Database = {
           hit_at: string
           id: number
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           hit_at?: string
@@ -354,6 +364,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: string
