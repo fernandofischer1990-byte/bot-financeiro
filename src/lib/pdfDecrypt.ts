@@ -16,6 +16,25 @@ export function isEncryptedPdf(buffer: ArrayBuffer): boolean {
   return /\/Encrypt\b/.test(head);
 }
 
+export interface TextItemLike { str?: string; transform?: number[] }
+
+/** Agrupa itens de texto em linhas (mesmo Y, tolerância 3pt) e ordena da esquerda para a direita. */
+export function buildLines(items: TextItemLike[]): string[] {
+  const rows: { y: number; cells: { x: number; s: string }[] }[] = [];
+  for (const it of items) {
+    if (typeof it.str !== 'string' || !it.str.trim()) continue;
+    const x = it.transform?.[4] ?? 0;
+    const y = it.transform?.[5] ?? 0;
+    let row = rows.find(r => Math.abs(r.y - y) <= 3);
+    if (!row) { row = { y, cells: [] }; rows.push(row); }
+    row.cells.push({ x, s: it.str.trim() });
+  }
+  return rows
+    .sort((a, b) => b.y - a.y)
+    .map(r => r.cells.sort((a, b) => a.x - b.x).map(c => c.s).join(' ').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+}
+
 export async function extractTextFromProtectedPdf(
   buffer: ArrayBuffer,
   requestPassword: PasswordRequester,
@@ -35,20 +54,7 @@ export async function extractTextFromProtectedPdf(
       for (let i = 1; i <= doc.numPages; i++) {
         const page = await doc.getPage(i);
         const content = await page.getTextContent();
-        let line = '';
-        let lastY: number | null = null;
-        const lines: string[] = [];
-        for (const item of content.items as Array<{ str?: string; transform?: number[] }>) {
-          if (typeof item.str !== 'string') continue;
-          const y = item.transform?.[5] ?? 0;
-          if (lastY !== null && Math.abs(y - lastY) > 2) {
-            lines.push(line.trim());
-            line = '';
-          }
-          line += item.str + ' ';
-          lastY = y;
-        }
-        if (line.trim()) lines.push(line.trim());
+        const lines = buildLines(content.items as TextItemLike[]);
         pages.push(lines.join('\n'));
       }
       await doc.cleanup?.();

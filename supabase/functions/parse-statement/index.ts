@@ -103,7 +103,7 @@ serve(async (req) => {
     // O PDF vai como arquivo anexado (não como texto colado), senão o pedido
     // estoura o limite do modelo e a IA recusa com erro.
     const userContent = pdfText
-      ? `Analise o seguinte extrato bancário e extraia todas as transações:\n\n${pdfText}`
+      ? `Analise o seguinte extrato bancário e extraia todas as transações. O texto veio de um PDF, uma linha por linha visual; cada transação normalmente tem data, descrição e valor (com \"R$\", sinal \"-\" ou palavras como Saída/Entrada indicando o tipo). Ignore saldos diários, cabeçalhos e rodapés:\n\n${pdfText}`
       : [
           { type: "text", text: "Analise este extrato bancário em PDF e extraia todas as transações." },
           { type: "file", file: { filename: "extrato.pdf", file_data: `data:application/pdf;base64,${pdfBase64}` } },

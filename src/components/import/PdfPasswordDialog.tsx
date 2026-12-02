@@ -39,7 +39,7 @@ export function PdfPasswordDialog() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Lock className="h-5 w-5 text-primary" /> Extrato protegido por senha</DialogTitle>
             <DialogDescription>
-              Digite a senha do PDF. Nos bancos ela costuma ser parte do CPF ou a data de nascimento. A senha é usada só no seu navegador e não é salva.
+              Digite a senha do PDF. No C6 Bank e na maioria dos bancos ela costuma ser os 6 primeiros dígitos do CPF (ou o CPF completo, só números). A senha é usada só no seu navegador e não é salva.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2 py-4">
